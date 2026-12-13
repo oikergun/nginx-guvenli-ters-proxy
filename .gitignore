@@ -1,0 +1,28 @@
+# SSL and private keys
+*.key
+*.crt
+*.pem
+*.p12
+
+# Authentication
+.htpasswd
+.htpasswd*
+.env
+.env.*
+
+# Runtime files
+logs/
+pids/
+*.log
+*.pid
+
+# Network captures
+*.pcap
+*.pcapng
+
+# Backups
+*.bak
+
+# Python
+__pycache__/
+*.pyc
