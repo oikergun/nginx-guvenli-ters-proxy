@@ -225,3 +225,192 @@ Otomatik testler HTTP durum kodlarını doğrulamaktadır. IP erişim kontrolü,
 ## Geliştirici
 
 **Omer İlteriş Kaan Ergün**
+
+
+---
+
+## Proje Ekran Görüntüleri ve Test Sonuçları
+
+### 1. Port Dinleme ve Servis İzolasyonu
+
+NGINX ve Python web servislerinin dinlediği portlar
+ss komutu kullanılarak incelenmiştir.
+
+- 80: HTTP
+- 443: HTTPS
+- 8081: Backend Servis 1
+- 8082: Backend Servis 2
+
+Backend servisleri yalnızca localhost üzerinden
+erişilebilir şekilde yapılandırılmıştır.
+
+![Port Dinleme](screenshots/01-port-dinleme.png)
+
+### 2. Ters Proxy Üzerinden Servislere Erişim
+
+İki bağımsız Python web servisine NGINX üzerinden
+tek giriş noktası kullanılarak erişim sağlanmıştır.
+
+#### Web Servisi 1
+
+![Servis 1](screenshots/02-ters-proxy-servis1.png)
+
+#### Web Servisi 2
+
+![Servis 2](screenshots/03-ters-proxy-servis2.png)
+
+### 3. HTTP - HTTPS Yönlendirmesi
+
+HTTP isteklerinin 301 Moved Permanently durum
+koduyla HTTPS protokolüne yönlendirildiği
+doğrulanmıştır.
+
+![HTTPS Yönlendirme](screenshots/04-https-yonlendirme.png)
+
+### 4. Kullanıcı Kimlik Doğrulaması
+
+HTTP Basic Authentication kullanılarak web
+servislerine yetkisiz erişim engellenmiştir.
+
+#### Kimlik Doğrulama Ekranı
+
+![Kimlik Doğrulama](screenshots/07-kimlik-dogrulama-ekrani.png)
+
+#### Yetkili Servis 1 Erişimi
+
+![Servis 1 Doğrulama](screenshots/05-kimlik-dogrulama-servis1.png)
+
+#### Yetkili Servis 2 Erişimi
+
+![Servis 2 Doğrulama](screenshots/06-kimlik-dogrulama-servis2.png)
+
+### 5. IP Tabanlı Erişim Kontrolü
+
+İzin verilmeyen IP adresinden gerçekleştirilen
+erişim isteği HTTP 403 Forbidden durum koduyla
+engellenmiştir.
+
+![IP Erişim Kontrolü](screenshots/08-ip-erisim-kontrolu.png)
+
+### 6. HTTP Güvenlik Başlıkları
+
+HTTP yanıtlarında güvenlik başlıklarının
+uygulanması incelenmiştir.
+
+- X-Frame-Options
+- X-Content-Type-Options
+- Referrer-Policy
+- Permissions-Policy
+- Content-Security-Policy
+
+![Güvenlik Başlıkları](screenshots/09-guvenlik-basliklari.png)
+
+### 7. Nmap Port Tarama ve Ağ İzolasyonu
+
+#### Localhost Port Taraması
+
+Yerel sistem üzerinde gerçekleştirilen Nmap
+taramasında NGINX ve backend servislerinin
+dinlediği portlar tespit edilmiştir.
+
+![Localhost Taraması](screenshots/10-nmap-localhost.png)
+
+#### Ağ IP Adresi Üzerinden Port Taraması
+
+Sistemin ağ IP adresi üzerinden gerçekleştirilen
+taramada 80 ve 443 numaralı portların açık,
+8081 ve 8082 numaralı backend portlarının ise
+erişime kapalı olduğu doğrulanmıştır.
+
+![Ağ İzolasyonu](screenshots/11-nmap-ag-izolasyonu.png)
+
+### 8. TLS Güvenlik Analizi
+
+Nmap ssl-enum-ciphers betiği kullanılarak
+desteklenen TLS protokolleri ve şifreleme
+algoritmaları incelenmiştir.
+
+- TLS 1.2
+- TLS 1.3
+- Nmap şifreleme derecesi: A
+
+![TLS Analizi](screenshots/11-tls-guvenlik-analizi.png)
+
+### 9. SSL Sertifika Analizi
+
+Laboratuvar ortamı için kendinden imzalı
+(Self-Signed) SSL sertifikası oluşturulmuştur.
+
+- RSA 2048 bit
+- SHA-256 imza algoritması
+- Subject Alternative Name (SAN)
+
+![SSL Sertifikası](screenshots/12-ssl-sertifika-analizi.png)
+
+### 10. Wireshark HTTPS Trafik Analizi
+
+İstemci ile NGINX arasındaki ağ trafiği
+Wireshark kullanılarak incelenmiştir.
+
+TLS 1.3 bağlantısı ve şifrelenmiş uygulama
+verileri gözlemlenmiştir.
+
+![HTTPS Trafiği](screenshots/13-wireshark-https-trafigi.png)
+
+### 11. TCP Stream ve TLS Sonlandırma Analizi
+
+NGINX üzerinde gerçekleştirilen TLS sonlandırma
+işleminin ardından yerel backend servisine
+iletilen HTTP trafiği Wireshark Follow TCP Stream
+özelliğiyle incelenmiştir.
+
+Aşağıdaki ters proxy başlıkları doğrulanmıştır:
+
+- X-Real-IP
+- X-Forwarded-For
+- X-Forwarded-Proto
+
+![TCP Stream](screenshots/14-wireshark-tcp-stream.png)
+
+### 12. Otomatik Güvenlik Testleri
+
+Bash ile geliştirilen otomatik test betiği
+kullanılarak aşağıdaki kontroller gerçekleştirilmiştir.
+
+| Test | HTTP Durum Kodu | Sonuç |
+|---|---|---|
+| HTTP - HTTPS yönlendirmesi | 301 | PASS |
+| Yetkisiz Servis 1 erişimi | 401 | PASS |
+| Yetkisiz Servis 2 erişimi | 401 | PASS |
+| Hatalı parola kontrolü | 401 | PASS |
+| Olmayan sayfaya erişim | 404 | PASS |
+| Yetkili Servis 1 erişimi | 200 | PASS |
+| Yetkili Servis 2 erişimi | 200 | PASS |
+
+- **Toplam test:** 7
+- **Başarılı test:** 7
+- **Başarısız test:** 0
+- **Başarı oranı:** %100
+
+![Otomatik Test Sonuçları](screenshots/15-otomatik-test-sonuclari.png)
+
+---
+
+## Güvenlik Notu
+
+Bu proje eğitim ve siber güvenlik laboratuvarı
+amacıyla geliştirilmiştir.
+
+TLS sonlandırma NGINX üzerinde gerçekleştirilmektedir.
+NGINX ile backend servisleri arasındaki iletişim
+yerel ağ arayüzü üzerinden HTTP ile sağlanmaktadır.
+
+Üretim ortamında güvenilir bir sertifika otoritesi,
+güncel TLS şifreleme politikaları, güvenlik duvarı
+kuralları ve ek güvenlik önlemleri kullanılmalıdır.
+
+---
+
+
+
+
